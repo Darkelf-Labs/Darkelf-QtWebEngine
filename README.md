@@ -1,146 +1,264 @@
-# Darkelf QtWebEngine 6.12.0 — macOS WebAuthn Patch Kit
+# 🦀 Darkelf QtWebEngine 6.140.0 — Rust-Enabled Chromium Engine
 
-Custom **QtWebEngine 6.12.0 ARM64** integration for **Darkelf Shadow 7.0.30**, providing native macOS Touch ID, WebAuthn/passkey support, and enhanced Chromium engine capabilities.
+Custom **QtWebEngine 6.140.0 / Chromium 140.0.7339.264 ARM64** integration for **Darkelf Shadow CE 7.1.5**, featuring native Rust integration, macOS Touch ID, WebAuthn/FIDO2, local passkeys, and customized browser security capabilities.
 
-## What's New in Darkelf Shadow 7.0.30
+## What's New in Darkelf Shadow CE 7.1.5
 
-- **QtWebEngine 6.12.0** — Upgraded custom Chromium-based engine.
-- **Qt / PySide6 6.12.0** — Updated native GUI framework.
-- **Python 3.14.8** — Upgraded application runtime.
-- **Nuitka 4.1.3** — Native macOS application compilation.
-- **Apple Silicon ARM64** — Native macOS distribution.
-- **Improved startup** — Fixed the black-screen delay between splash screen and homepage.
-- **Touch ID / WebAuthn** — Preserved native macOS passkey integration.
-- **Native WebGL** — Maintained custom WebGL integration.
-- **Developer ID signing and notarization** — Maintained the macOS distribution workflow.
+- Native Rust integration using Rust 1.100.1.
+- Updated Chromium to 140.0.7339.264.
+- Qt, PySide6, and Shiboken6 6.12.1 integration.
+- Rust-based PNG decoding and font processing.
+- Native C++/Rust interoperability.
+- Rust-based JSON, Temporal, and internationalization components.
+- Native Apple Silicon ARM64 compilation.
+- Dedicated macOS Keychain access group for local passkeys.
+- Native WebAuthn/FIDO2 and Touch ID authentication.
+- Build-level WebRTC disablement.
+- Proprietary media codec support.
+- Chromium renderer sandbox architecture.
+- Developer ID signing, Hardened Runtime, and Apple notarization workflow.
 
-## Why
+## 🦀 Native Rust Integration
+
+Darkelf QtWebEngine incorporates Rust components directly into its customized Chromium engine, improving memory safety within selected processing paths.
+
+| Rust Component | Function |
+|---|---|
+| PNG | Image decoding |
+| Skrifa | Font and glyph processing |
+| Read Fonts | OpenType font parsing |
+| Font Types | Binary font structures |
+| Serde JSON Lenient | JSON parsing |
+| Skia Rust | Graphics engine integration |
+| Skia C++/Rust Bridge | Native interoperability |
+| Temporal RS | Date and time processing |
+| Temporal CAPI | Native Temporal interface |
+| ICU Calendar | International calendar processing |
+| ICU Locale | Language and locale processing |
+| Adler2 | Adler-32 checksums |
+| CRC32Fast | CRC32 checksums |
+| Hashbrown | Hash-table operations |
+| Bytemuck | Binary data conversions |
+
+### Chromium Build Configuration
+
+| Feature | Status |
+|---|---|
+| `enable_rust` | Enabled |
+| `enable_rust_cxx` | Enabled |
+| `enable_rust_png` | Enabled |
+| `v8_enable_temporal_support` | Enabled |
+| `use_adler2` | Enabled |
+| `pdf_enable_fontations` | Disabled |
+| `toolchain_supports_rust_thin_lto` | Disabled |
+| `enable_webrtc` | Disabled |
+| `proprietary_codecs` | Enabled |
+| `ffmpeg_branding` | Chrome |
+| Target architecture | ARM64 |
+
+### Rust Integration Verification
+
+- 182 Rust library artifacts generated during engine compilation.
+- 12,886 Rust-related symbol matches verified in the distributed QtWebEngineCore binary.
+- Native ARM64 Mach-O framework verified directly from the release DMG.
+- Rust component symbol counts retained following application rebuilding.
+
+Rust integration does not make the entire Chromium engine memory-safe. Darkelf remains a hybrid Python, C++, and Rust architecture.
+
+## 🔐 Native WebAuthn and Touch ID
 
 Darkelf's custom QtWebEngine integration addresses Chromium platform-authenticator configuration within Qt's `WebAuthenticationDelegateQt`.
 
-Without the appropriate Touch ID authenticator configuration, Chromium's default `GetTouchIdAuthenticatorConfig()` implementation can return `std::nullopt`, causing:
+Without appropriate Touch ID configuration, Chromium's default `GetTouchIdAuthenticatorConfig()` implementation may return `std::nullopt`, preventing websites from detecting an available platform authenticator.
 
-`PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()`
+Darkelf's custom integration provides the configuration required for native macOS Touch ID and local passkey authentication.
 
-to report `false`, even when the WebAuthn API exists.
+### Design
 
-The Darkelf patch provides the configuration required for macOS Touch ID and platform passkey integration.
+- **Keychain access group:** `C7352X2Z2S.com.darkelfbrowser.shadow.webauthn`
+- Persistent, randomly generated 32-byte profile metadata secret.
+- Secret stored as hexadecimal data in `.darkelf-webauthn-secret`.
+- Owner-restricted file permissions.
+- Off-the-record profiles excluded from persistent Touch ID credential creation.
+- Matching macOS Keychain signing entitlements.
+- Local, device-bound passkey storage.
 
-## Design
+Darkelf does not provide cloud-based passkey synchronization or a traditional password vault.
 
-- **Keychain access group:** `C7352X2Z2S.com.darkelfbrowser.shadow`
-- A random 32-byte metadata secret is generated once per persistent Qt profile.
-- The secret is stored as 64 hexadecimal characters in `.darkelf-webauthn-secret` within the profile data directory.
-- File permissions are restricted to the owner.
-- Off-the-record profiles return `nullopt` to avoid creating persistent Touch ID credentials.
-- The application requires matching `keychain-access-groups` signing entitlements.
+## 🛡️ Engine Security and Privacy
 
-## Apply
+- Native Rust memory-safety improvements within selected components.
+- Chromium renderer sandbox architecture.
+- Build-level WebRTC disablement.
+- Native WebAuthn/FIDO2 authentication.
+- Dedicated macOS Keychain integration.
+- macOS Hardened Runtime.
+- Native hardware-accelerated graphics through Qt's existing GPU architecture.
 
-Obtain the official **QtWebEngine 6.12.0** source tree:
+Darkelf Shadow CE additionally provides application-level Sentinel content filtering, Script Shield, canvas fingerprinting protection, and independent JavaScript controls.
 
-`qtwebengine-everywhere-src-6.12.0`
+No browser guarantees complete anonymity or protection against every security vulnerability.
 
-For a patch series ported and validated against QtWebEngine 6.12.0, apply it using:
+## ⚙️ Technology Stack
+
+| Component | Version |
+|---|---|
+| Darkelf Shadow CE | 7.1.5 |
+| Custom QtWebEngine | 6.140.0 |
+| Chromium | 140.0.7339.264 |
+| Qt SDK | 6.12.1 |
+| Qt Runtime | 6.12.1 |
+| PySide6 | 6.12.1 |
+| Shiboken6 | 6.12.1 |
+| Rust | 1.100.1 |
+| Bindgen | 0.73.2 |
+| Python | 3.14.8 |
+| Nuitka | 4.1.3 |
+| Architecture | macOS ARM64 |
+| Engine languages | C++ / Rust |
+
+## 🔧 Build Requirements
+
+- Apple Silicon Mac.
+- Xcode and macOS SDK.
+- Qt 6.12.1 development SDK.
+- QtWebEngine 6.140.0 corresponding source.
+- Rust 1.100.1.
+- Bindgen 0.73.2.
+- libClang.
+- CMake and Ninja.
+- Node.js.
+- Python and required QtWebEngine build dependencies.
+
+### Apply Darkelf Patches
+
+Obtain the corresponding QtWebEngine source tree:
+
+`qtwebengine-everywhere-src-6.140.0`
+
+Darkelf-specific patches must be validated against this exact source version before application.
+
+Do not assume patches targeting QtWebEngine 6.11.2 or 6.12.0 remain compatible.
+
+### Configure Rust-Enabled QtWebEngine
+
+The release configuration uses QtWebEngine's native Rust build infrastructure:
 
 ```bash
-./apply-patch.sh "$HOME/Desktop/qtwebengine-everywhere-src-6.12.0"
+"$QT_PREFIX/bin/qt-configure-module" "$SRC" \
+  -webengine-proprietary-codecs \
+  -no-webengine-webrtc \
+  -- \
+  -DCMAKE_OSX_ARCHITECTURES=arm64 \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DFEATURE_webengine_rust_build=ON \
+  -DQWERustc_EXECUTABLE="$RUSTC_REAL" \
+  -DQWEBindgen_EXECUTABLE="$BINDGEN_REAL"
 ```
 
-The patch application script should perform a dry run before modifying source files.
-
-**Compatibility:** The checked-in patches must target QtWebEngine 6.12.0. Patches created for 6.11.2 should not be assumed compatible without verification.
-
-## Build
-
-A matching **Qt 6.12.0** development installation is required.
+Build using conservative parallelism on memory-constrained Apple Silicon systems:
 
 ```bash
-export QT_PREFIX="/path/to/Qt/6.12.0/macos"
-./build-darkelf-qtwebengine.sh
+ulimit -n 65536
+cmake --build . --parallel 2
 ```
 
-The custom build configuration includes:
+Stage the resulting frameworks separately before integrating them into the Darkelf Shadow application.
 
-- QtWebEngine proprietary codec support.
-- Chromium `proprietary_codecs` configuration.
-- H.264-related media capabilities.
-- FFmpeg Chrome branding configuration.
-- Native WebGL integration.
+Proprietary codec support does not automatically provide DRM or Widevine functionality.
 
-These features depend on the actual compiled configuration of the 6.12.0 framework. Proprietary codec support does not automatically provide DRM/Widevine functionality.
+## 🔍 Engine Verification
 
-## Signing
+Verify the packaged framework directly:
 
-Use `darkelf-webauthn.entitlements.plist` as the reference for Darkelf Shadow's macOS signing configuration.
+```bash
+APP="/Applications/Darkelf Shadow.app"
 
-The Keychain access group must match the value compiled into the C++ WebAuthn integration.
+ENGINE="$APP/Contents/Frameworks/PySide6/Qt/lib/QtWebEngineCore.framework/Versions/A/QtWebEngineCore"
 
-Sign nested QtWebEngine frameworks and helper applications before signing the main Darkelf Shadow application.
+file "$ENGINE"
+```
+
+Expected architecture:
+
+```text
+Mach-O 64-bit dynamically linked shared library arm64
+```
+
+Verify native Rust integration:
+
+```bash
+nm "$ENGINE" 2>/dev/null | \
+grep -Ei 'rust|skrifa|read_fonts|serde_json|cxxbridge' | wc -l
+```
+
+Reference result for Darkelf Shadow CE 7.1.5:
+
+```text
+12886
+```
+
+Symbol counts may vary between builds and do not independently establish runtime execution of every component.
+
+## 🍎 Signing and Distribution
 
 The macOS release workflow includes:
 
 - Developer ID Application signing.
-- Hardened runtime.
-- WebAuthn/Touch ID entitlements.
-- Apple notarization.
+- Hardened Runtime.
+- Matching WebAuthn and Keychain entitlements.
+- Nested framework and helper application signing.
+- Apple notarization and stapling.
+- Gatekeeper validation.
 - Signed DMG distribution.
+- SHA-256 release integrity verification.
 
-Do not modify the framework after signing.
+The Keychain access group must match the value compiled into the C++ WebAuthn integration.
 
-## Verification
-
-After building and signing Darkelf Shadow with the custom QtWebEngine 6.12.0 framework, test:
-
-```javascript
-PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
-  .then(console.log);
-```
-
-On a compatible Mac with correctly configured Touch ID, Secure Enclave, and signing entitlements, the expected result is:
-
-```text
-true
-```
-
-Also verify actual passkey registration and authentication. A `true` capability result alone does not confirm that the complete integration works.
+Do not modify signed frameworks without re-signing the affected application bundle.
 
 ## Darkelf Shadow Integration
 
-The custom **QtWebEngine 6.12.0** framework is integrated into the native macOS ARM64 distribution of **Darkelf Shadow 7.0.30**.
+The independently compiled Rust-enabled QtWebEngine framework replaces the standard bundled QtWebEngineCore framework during native macOS release packaging.
 
-### Technology Stack
+Users do not need to install Rust, Python, Qt, or Nuitka separately.
 
-| Component | Version |
-|---|---|
-| Darkelf Shadow | 7.0.30 |
-| Python | 3.14.8 |
-| Nuitka | 4.1.3 |
-| Qt / PySide6 | 6.12.0 |
-| Custom QtWebEngine | 6.12.0 |
-| Architecture | macOS ARM64 |
+Standard PyPI distributions using stock PySide6 packages do not automatically include Darkelf's customized engine capabilities.
 
-The standard cross-platform PyPI distribution uses stock PySide6/QtWebEngine packages rather than this custom macOS framework.
+## 📄 Licensing
 
-## Licensing
+Darkelf-specific original modifications and build tooling are licensed under **LGPL-3.0**, unless otherwise indicated.
 
-Qt WebEngine, Chromium, FFmpeg, and their bundled components retain their respective upstream licenses.
+Qt, Chromium, FFmpeg, Rust libraries, and other third-party components retain their respective upstream licenses and copyright notices.
 
-Darkelf's modifications do not change the licenses of upstream projects.
+H.264/AVC patent licensing remains separate from applicable open-source licensing requirements.
 
-H.264/AVC patent licensing and other patent considerations remain separate from applicable open-source licenses.
+See:
 
-See the repository's `LICENSE.md`, `THIRD_PARTY_NOTICES.md`, `QT_SOURCE.md`, and `QT_RELINKING.md` for licensing and corresponding-source information.
+- `LICENSE.md`
+- `THIRD_PARTY_NOTICES.md`
+- `QT_SOURCE.md`
+- `QT_RELINKING.md`
 
-## Status
+## Repository Status
 
-**Current release: Darkelf Shadow 7.0.30**
+**Current engine target:** QtWebEngine 6.140.0  
+**Current Chromium version:** 140.0.7339.264  
+**Current application release:** Darkelf Shadow CE 7.1.5  
+**Native Rust integration:** Verified  
+**Platform:** macOS Apple Silicon ARM64
 
-- Python 3.14.8 runtime integration.
-- Qt / PySide6 6.12.0 upgrade.
-- Custom QtWebEngine 6.12.0 ARM64 integration.
-- Nuitka 4.1.3 compilation.
-- Improved splash-to-homepage startup transition.
-- Native macOS security and privacy architecture maintained.
+The distributed engine has been verified. Repository patches, corresponding-source manifests, build scripts, and signing references must be synchronized with the actual 7.1.5 build before claiming complete build reproducibility.
 
-**Darkelf Shadow 7.0.30 — Modernized QtWebEngine. Native macOS integration. Privacy-focused browsing.**
+## 🔗 Project Links
+
+- [Darkelf Labs](https://github.com/Darkelf-Labs)
+- [Darkelf QtWebEngine](https://github.com/Darkelf-Labs/Darkelf-QtWebEngine)
+- [Darkelf Shadow CE](https://github.com/Darkelf-Labs/Darkelf-Shadow-CE)
+- [Darkelf Shadow Releases](https://github.com/Darkelf-Labs/Darkelf-Shadow-CE/releases)
+
+---
+
+**Developed by Darkelf Labs.**
+
+*Native Rust integration. Customized Chromium technology. Privacy-focused browsing. Native macOS integration.*
